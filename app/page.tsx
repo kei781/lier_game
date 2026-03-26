@@ -14,6 +14,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   const handleCreate = () => {
+    console.log('[DEBUG] handleCreate called, nickname:', JSON.stringify(nickname));
     if (!nickname.trim()) {
       setError('닉네임을 입력해주세요.');
       return;
@@ -22,9 +23,22 @@ export default function Home() {
     setLoading(true);
 
     const socket = getSocket();
+    console.log('[DEBUG] socket obtained, connecting...');
+
+    socket.on('connect', () => {
+      console.log('[DEBUG] socket connected, id:', socket.id);
+    });
+    socket.on('connect_error', (err) => {
+      console.error('[DEBUG] socket connect_error:', err.message);
+      setLoading(false);
+      setError('서버 연결에 실패했습니다: ' + err.message);
+    });
+
     socket.connect();
+    console.log('[DEBUG] socket.connect() called, connected:', socket.connected);
 
     socket.emit('create_room', { nickname: nickname.trim() }, (res: { success: boolean; roomCode?: string; error?: string }) => {
+      console.log('[DEBUG] create_room callback:', JSON.stringify(res));
       setLoading(false);
       if (res.success && res.roomCode) {
         useRoomStore.getState().setMyPlayerId(socket.id!);
