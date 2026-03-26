@@ -4,7 +4,7 @@ import { initSocket } from './socket';
 
 const dev = process.env.NODE_ENV !== 'production';
 const hostname = 'localhost';
-const port = parseInt(process.env.PORT || '3000', 10);
+const port = parseInt(process.env.PORT || '3666', 10);
 
 const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
